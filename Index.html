@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calendario de Adviento para AZAHAR</title>
+  <style>
+    :root {
+      --bg-deep: #132a22;
+      --bg-pine: #1b3b30;
+      --bg-card: #fffaf0;
+      --bg-card-soft: #f6efe0;
+      --ink-main: #1b2621;
+      --ink-muted: #586960;
+      --ink-light: #f8f3e8;
+      --gold: #c99b3b;
+      --gold-bright: #e3bc65;
+      --crimson: #8f2d2c;
+      --crimson-soft: #f9e8e7;
+      --sage: #2b5c4b;
+      --sage-soft: #e6f2ed;
+      --border-warm: #e2d4b7;
+      --shadow-soft: 0 12px 28px rgba(13, 28, 22, 0.14);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(201, 155, 59, 0.16), transparent 36%),
+        radial-gradient(circle at 85% 0%, rgba(143, 45, 44, 0.18), transparent 34%),
+        linear-gradient(180deg, #132a22 0%, #19362c 340px, #f5efe3 340px, #f5efe3 100%);
+      color: var(--ink-main);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px 18px 64px;
+    }
+
+    header.hero {
+      background: linear-gradient(135deg, rgba(27, 59, 48, 0.96), rgba(19, 42, 34, 0.98));
+      border: 1px solid rgba(227, 188, 101, 0.35);
+      border-radius: var(--radius-lg);
+      padding: 28px 26px;
+      color: var(--ink-light);
+      box-shadow: 0 18px 40px rgba(10, 22, 17, 0.28);
+      margin-bottom: 22px;
+    }
+
+    .badge-navidad {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(201, 155, 59, 0.18);
+      color: var(--gold-bright);
+      border: 1px solid rgba(227, 188, 101, 0.4);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.7rem, 3.6vw, 2.5rem);
+      line-height: 1.15;
+      letter-spacing: 0.01em;
+      color: #fffcf5;
+    }
+
+    .hero-subtitle {
+      margin: 0;
+      color: rgba(248, 243, 232, 0.86);
+      max-width: 760px;
+      font-size: 0.98rem;
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: var(--radius-sm);
+      transition: transform 0.14s ease, background-color 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .status-strip {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(227, 188, 101, 0.22);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.9rem;
+      color: rgba(248, 243, 232, 0.92);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.09);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .grid-31 {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 16px;
+    }
+
+    .day-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .day-card:hover:not(.locked-day) {
+      transform: translateY(-3px);
+      border-color: var(--gold);
+      box-shadow: 0 16px 32px rgba(19, 42, 34, 0.16);
+    }
+
+    .day-card.day-31-special:not(.locked-day) {
+      border: 2px solid var(--gold);
+      background: linear-gradient(180deg, #fffdf7 0%, #fbf2dc 100%);
+    }
+
+    .day-card.locked-day {
+      background: #f4efe6;
+      border-style: dashed;
+      border-color: #cbb998;
+      cursor: not-allowed;
+    }
+
+    .day-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .day-num {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--bg-pine);
+      line-height: 1;
+    }
+
+    .day-date-tag {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--crimson);
+      background: var(--crimson-soft);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .day-type-pill {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--sage);
+      background: var(--sage-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .day-title {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--ink-main);
+    }
+
+    .day-preview {
+      margin: 6px 0 0;
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .locked-box {
+      padding: 10px 0 4px;
+      color: var(--ink-muted);
+      font-size: 0.86rem;
+    }
+
+    .locked-title {
+      font-weight: 700;
+      color: var(--bg-pine);
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      padding: 9px 12px;
+      background: var(--bg-pine);
+      color: #fffcf5;
+      font-weight: 600;
+      font-size: 0.88rem;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #244e40;
+    }
+
+    .btn-primary:disabled {
+      background: #b7afa0;
+      color: #f6f3ec;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      padding: 9px 11px;
+      background: var(--bg-card-soft);
+      color: var(--ink-main);
+      border: 1px solid var(--border-warm);
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+
+    .btn-secondary:hover {
+      background: #ede1c9;
+    }
+
+    .btn-gold {
+      padding: 10px 16px;
+      background: linear-gradient(135deg, var(--gold), #b58628);
+      color: #16221c;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .btn-gold:hover {
+      filter: brightness(1.05);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 22, 18, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 720px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      position: relative;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      border-bottom: 1px solid var(--border-warm);
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+    }
+
+    .modal-kicker {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--crimson);
+      margin-bottom: 4px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 1.45rem;
+      color: var(--bg-pine);
+    }
+
+    .btn-close {
+      background: var(--bg-card-soft);
+      color: var(--ink-main);
+      border: 1px solid var(--border-warm);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .letter-box {
+      background: #fffdf8;
+      border: 1px solid #e7d8b9;
+      border-left: 4px solid var(--gold);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      margin-bottom: 16px;
+      white-space: pre-line;
+      font-size: 1rem;
+      color: var(--ink-main);
+    }
+
+    .carol-box {
+      background: var(--sage-soft);
+      border: 1px solid #b8d8ca;
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .carol-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+      align-items: center;
+    }
+
+    .carol-link {
+      display: inline-block;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-pine);
+      color: #fffcf5;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .photo-frame {
+      background: #f5ede0;
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .photo-frame img {
+      max-width: 100%;
+      max-height: 400px;
+      border-radius: var(--radius-sm);
+      object-fit: cover;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+    }
+
+    .fallback-art {
+      border-radius: var(--radius-sm);
+      padding: 34px 20px;
+      color: #fffcf5;
+      background: linear-gradient(135deg, #1b3b30 0%, #6e2625 100%);
+      border: 1px solid rgba(227, 188, 101, 0.45);
+    }
+
+    .fallback-art h4 {
+      margin: 8px 0 6px;
+      font-size: 1.25rem;
+      color: var(--gold-bright);
+    }
+
+    .fallback-art p {
+      margin: 0 auto 14px;
+      max-width: 440px;
+      font-size: 0.92rem;
+      color: rgba(255, 252, 245, 0.9);
+    }
+
+    .upload-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 252, 245, 0.16);
+      border: 1px solid rgba(227, 188, 101, 0.55);
+      color: #fffcf5;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .voucher-card {
+      background: linear-gradient(135deg, #fff8e7 0%, #faeccb 100%);
+      border: 2px dashed var(--gold);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .voucher-tag {
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--crimson);
+      margin-bottom: 6px;
+    }
+
+    .quiz-box {
+      background: #faf5ea;
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .quiz-q {
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #eadec6;
+    }
+
+    .quiz-q:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .quiz-q p {
+      margin: 0 0 8px;
+      font-weight: 700;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .quiz-opt {
+      text-align: left;
+      padding: 9px 12px;
+      background: #fff;
+      border: 1px solid #d7c7a7;
+      color: var(--ink-main);
+      font-size: 0.9rem;
+    }
+
+    .quiz-opt.selected {
+      background: var(--sage-soft);
+      border-color: var(--sage);
+      font-weight: 600;
+    }
+
+    .video-box {
+      background: #172822;
+      color: #fffcf5;
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 16px;
+      border: 1px solid rgba(227, 188, 101, 0.4);
+    }
+
+    .video-box video {
+      width: 100%;
+      max-height: 360px;
+      border-radius: var(--radius-sm);
+      background: #000;
+      margin-bottom: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--bg-deep);
+      color: #fffcf5;
+      border: 1px solid var(--gold);
+      padding: 11px 16px;
+      border-radius: var(--radius-sm);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+      font-size: 0.9rem;
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 1200;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 600px) {
+      .grid-31 {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+      }
+
+      .day-card {
+        padding: 13px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <div class="badge-navidad">Calendario Navideño de 31 Días</div>
+      <h1>Calendario de Adviento para AZAHAR</h1>
+      <p class="hero-subtitle">
+        Treinta y un días preparados con cariño para AZAHAR: cartas navideñas, villancicos en español,
+        fotos de nuestra historia, vales, escapadas que AZAHAR elige cuando ella decida y el cierre del día 31.
+      </p>
+
+      <div class="status-strip">
+        <div class="status-pill" id="clockStatus">Cargando fecha actual...</div>
+        <div class="status-pill" id="ruleStatus">
+          Se abre a partir del 1 de diciembre a las 00:00 y cada día se desbloquea en su fecha sin adelantos.
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section id="calendarGrid" class="grid-31" aria-label="Calendario de 31 días para AZAHAR"></section>
+    </main>
+  </div>
+
+  <div id="dayModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <div class="modal-kicker" id="modalKicker">Día 1 · 1 de diciembre</div>
+          <h2 class="modal-title" id="modalTitle">Título</h2>
+        </div>
+        <button type="button" class="btn-close" id="btnCloseModal" aria-label="Cerrar">×</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // Fotos asignadas por día y vídeo final del día 31
+    const EMBEDDED_PHOTOS = [
+      "1000845249.jpeg",                        // Día 3: instante cercano en blanco y negro
+      "1000575127.jpeg",                        // Día 7: abrazo frente al espejo (top rojo)
+      "8874b8ac-705e-48e8-b375-5aa07b16573e.jpg", // Día 8: complicidad frente al espejo
+      "1000574877.jpeg",                        // Día 11: risas y momentos naturales
+      "1000575128.jpeg",                        // Día 14: cerca de ti
+      "1000575125.jpeg",                        // Día 17: recuerdo espontáneo en el espejo
+      "1000574875.jpeg",                        // Día 20: en el coche juntos
+      "1000572572.jpeg"                         // Día 27: silueta al atardecer
+    ];
+    const EMBEDDED_VIDEO = "video_1.mov";
+
+    const DEFAULT_DAYS = [
+      {
+        day: 1,
+        type: "carta",
+        label: "Carta de inicio",
+        title: "Empieza diciembre contigo, AZAHAR",
+        text: "Hoy arranca nuestra cuenta atrás navideña, AZAHAR. Quería regalarte un detalle cada día de este mes para recordarte lo importante que eres para mí y lo bonito que es compartir estos días contigo."
+      },
+      {
+        day: 2,
+        type: "villancico",
+        label: "Villancico",
+        title: "Campana sobre campana",
+        text: "Para ponerle música navideña a la mañana, AZAHAR. Dale al play y déjate llevar por este clásico en español.",
+        carolName: "Campana sobre campana",
+        carolUrl: "https://www.youtube.com/results?search_query=Campana+sobre+campana+villancico+espanol",
+        melodyKey: "campana"
+      },
+      {
+        day: 3,
+        type: "foto",
+        label: "Foto de recuerdo",
+        title: "Un instante para ti, AZAHAR",
+        text: "Una foto de nosotros que me encanta mirar. Cada vez que la veo me acuerdo de lo bien que estamos juntos, AZAHAR.",
+        photoSrc: EMBEDDED_PHOTOS[0],
+        caption: "Contigo cualquier momento se vuelve especial, AZAHAR."
+      },
+      {
+        day: 4,
+        type: "vale",
+        label: "Vale canjeable",
+        title: "Desayuno o merienda sin mover un dedo",
+        text: "Un detalle tranquilo para disfrutar sin prisas este diciembre.",
+        voucherTitle: "Vale por desayuno o merienda navideña",
+        voucherDetail: "Canjeable cuando tú quieras, AZAHAR: te preparo tu café, infusión o chocolate caliente y algo rico para acompañar."
+      },
+      {
+        day: 5,
+        type: "escapada",
+        label: "Escapada a tu elección",
+        title: "La escapada la eliges tú, AZAHAR",
+        text: "AZAHAR, este plan es tuyo: tú eliges el destino y decidimos cuándo ir según nuestros días libres, el transporte y un presupuesto realista. Sin prisas y a tu aire.",
+        tripNote: "Elige el lugar que te apetezca visitar y propón la fecha cuando tú decidas, AZAHAR."
+      },
+      {
+        day: 6,
+        type: "quiz",
+        label: "Quiz navideño",
+        title: "¿Cuánto sabes de nuestros planes, AZAHAR?",
+        text: "Un pequeño juego para empezar el mes con una sonrisa, AZAHAR.",
+        questions: [
+          {
+            q: "¿Qué plan navideño encaja más con nosotros cuando hace frío?",
+            options: ["Manta, luces cálidas y peli en casa", "Salir a correr bajo la lluvia", "Hacer la mudanza en pijama"],
+            correct: 0
+          },
+          {
+            q: "¿Quién decide el ritmo de este calendario?",
+            options: ["Un robot del espacio", "Tú, AZAHAR, abriendo un día cada vez", "El cartero de la esquina"],
+            correct: 1
+          }
+        ]
+      },
+      {
+        day: 7,
+        type: "foto",
+        label: "Foto de recuerdo",
+        title: "Abrázame así, AZAHAR",
+        text: "Guardando este abrazo en el calendario para que te acompañe en este primer domingo de diciembre, AZAHAR.",
+        photoSrc: EMBEDDED_PHOTOS[1],
+        caption: "Un abrazo nuestro vale más que mil palabras, AZAHAR."
+      },
+      {
+        day: 8,
+        type: "foto",
+        label: "Foto de recuerdo",
+        title: "Complicidad frente al espejo",
+        text: "Otro recuerdo de los dos que me saca una sonrisa cada vez que lo veo, AZAHAR.",
+        photoSrc: EMBEDDED_PHOTOS[2],
+        caption: "Siempre juntos, AZAHAR."
+      },
+      {
+        day: 9,
+        type: "vale",
+        label: "Vale canjeable",
+        title: "Pausa y relax para AZAHAR",
+        text: "Un respiro en medio del mes para desconectar.",
+        voucherTitle: "Vale por 20 minutos de masaje o tarde tranquila",
+        voucherDetail: "Pídelo hoy o el día que más te apetezca, AZAHAR: te toca descansar."
+      },
+      {
+        day: 10,
+        type: "villancico",
+        label: "Villancico",
+        title: "Los peces en el río",
+        text: "Un villancico alegre y conocido para darle energía al día, AZAHAR.",
+        carolName: "Los peces en el río",
+        carolUrl: "https://www.youtube.com/results?search_query=Los+peces+en+el+rio+villancico+espanol",
+        melodyKey: "peces"
+      },
+      {
+        day: 11,
+        type: "foto",
+        label: "Foto de recuerdo",
+        title: "Risas y momentos reales",
+        text: "Me encanta nuestra naturalidad y cómo conseguimos reírnos incluso de cualquier tontería, AZAHAR.",
+        photoSrc: EMBEDDED_PHOTOS[3],
+        caption: "Tu risa ilumina cualquier día, AZAHAR."
+      },
+      {
+        day: 12,
+        type: "carta",
+        label: "Carta navideña",
+        title: "Lo que admiro de ti, AZAHAR",
+        text: "AZAHAR, quería dedicarte esta carta para decirte lo mucho que valoro tu forma de ser, tu cariño y cómo haces que los días normales tengan otro color cuando estamos juntos."
+      },
+      {
+        day: 13,
+        type: "escapada",
+        label: "Escapada a tu elección",
+        title: "Un paseo o escapada cuando tú digas",
+        text: "AZAHAR, si te apetece cambiar de aires, tú eliges el sitio —cerca o un poco más lejos, adaptado a tiempo y presupuesto— e iremos cuando a ti te venga mejor.",
+        tripNote: "Tú decides el lugar y la fecha realista que mejor encaje contigo, AZAHAR."
+      },
+      {
+        day: 14,
+        type: "foto",
+        label: "Foto de recuerdo",
+        title: "Cerca de ti, AZAHAR",
+        text: "Una foto de los dos que resume muy bien lo que siento cuando estamos juntos, AZAHAR.",
+        photoSrc: EMBEDDED_PHOTOS[4],
+        caption: "A tu lado siempre, AZAHAR."
+      },
+      {
+        day: 15,
+        type: "quiz",
+        label: "Quiz navideño",
+        title: "Segunda ronda para AZAHAR",
+        text: "A ver qué respondes hoy, AZAHAR.",
+        questions: [
+          {
+            q: "¿Qué hace que un plan sea redondo para nosotros?",
+            options: ["Estar a gusto y compartir el rato", "Ir corriendo mirando el reloj", "Hacerlo sin ganas"],
+            correct: 0
+          },
+          {
+            q: "¿Qué vale no caduca nunca este mes?",
+            options: ["El de un abrazo o un buen rato juntos", "El de comer sopa fría", "El de madrugar un domingo sin motivo"],
+            correct: 0
+          }
+        ]
+      },
+      {
+        day: 16,
+        type: "vale",
+        label: "Vale canjeable",
+        title: "Noche de película a tu elección",
+        text: "Hoy manda tu gusto cinematográfico, AZAHAR.",
+        voucherTitle: "Vale por sesión de peli o serie elegida por AZAHAR",
+        voucherDetail: "Tú eliges qué vemos y qué picamos, AZAHAR, sin debates."
+      },
+      {
+        day: 17,
+        type: "foto",
+        label: "Foto de recuerdo",
+        title: "Un recuerdo más en el álbum",
+        text: "Otra foto nuestra que me gusta guardar aquí para que no se pierda ningún detalle, AZAHAR.",
+        photoSrc: EMBEDDED_PHOTOS[5],
+        caption: "Nuestro rincón de recuerdos, AZAHAR."
+      },
+      {
+        day: 18,
+        type: "quiz",
+        label: "Quiz navideño",
+        title: "Reto navideño de AZAHAR",
+        text: "Dos preguntas rápidas antes del último tramo de diciembre, AZAHAR.",
+        questions: [
+          {
+            q: "¿Qué es lo mejor de estas fechas compartidas?",
+            options: ["Los detalles y el tiempo juntos", "El tráfico en las compras", "Que se acabe el chocolate"],
+            correct: 0
+          },
+          {
+            q: "¿Quién tiene siempre un lugar especial en este calendario?",
+            options: ["AZAHAR", "El muñeco de nieve", "Un reno despistado"],
+            correct: 0
+          }
+        ]
+      },
+      {
+        day: 19,
+        type: "villancico",
+        label: "Villancico",
+        title: "El burrito sabanero",
+        text: "Un clásico lleno de ritmo para animar el viernes antes de Navidad, AZAHAR.",
+        carolName: "El burrito sabanero",
+        carolUrl: "https://www.youtube.com/results?search_query=El+burrito+sabanero+villancico+espanol",
+        melodyKey: "burrito"
+      },
+      {
+        day: 20,
+        type: "foto",
+        label: "Foto de recuerdo",
+        title: "Aventuras en coche contigo",
+        text: "Me encanta nuestra complicidad y lo bien que lo pasamos en cualquier trayecto, AZAHAR.",
+        photoSrc: EMBEDDED_PHOTOS[6],
+        caption: "Contigo cualquier camino es más divertido, AZAHAR."
+      },
+      {
+        day: 21,
+        type: "carta",
+        label: "Carta navideña",
+        title: "Llegamos al solsticio, AZAHAR",
+        text: "Ya hemos recorrido más de medio mes, AZAHAR. Gracias por cada conversación, cada gesto y por hacer que estar contigo sea tan natural y bonito."
+      },
+      {
+        day: 22,
+        type: "carta",
+        label: "Carta navideña",
+        title: "Un detalle para este día, AZAHAR",
+        text: "Cada día de este diciembre me recuerda lo afortunado que soy de compartir risas, planes y ratos contigo, AZAHAR."
+      },
+      {
+        day: 23,
+        type: "vale",
+        label: "Vale canjeable",
+        title: "Vale comodín de Navidad para AZAHAR",
+        text: "Guárdalo o úsalo en vísperas de Nochebuena, AZAHAR.",
+        voucherTitle: "Vale comodín navideño",
+        voucherDetail: "Canjéalo por un capricho dulce, un paseo con luces o un favor especial que te apetezca, AZAHAR."
+      },
+      {
+        day: 24,
+        type: "carta",
+        label: "Carta de Nochebuena",
+        title: "Feliz Nochebuena, AZAHAR",
+        text: "Hoy es Nochebuena, AZAHAR. Te deseo una noche llena de calidez, paz y alegría. Que este momento nos encuentre unidos y con ganas de seguir construyendo recuerdos."
+      },
+      {
+        day: 25,
+        type: "villancico",
+        label: "Villancico de Navidad",
+        title: "Noche de paz",
+        text: "Un villancico sereno para acompañar este día de Navidad, AZAHAR.",
+        carolName: "Noche de paz",
+        carolUrl: "https://www.youtube.com/results?search_query=Noche+de+paz+villancico+espanol",
+        melodyKey: "nochedepaz"
+      },
+      {
+        day: 26,
+        type: "escapada",
+        label: "Escapada a tu elección",
+        title: "Próxima escapada cuando tú decidas, AZAHAR",
+        text: "Después de Navidad también tenemos días por delante, AZAHAR. Tú eliges el lugar y vemos la mejor fecha realista para ir juntos, sin agobios y a nuestro ritmo.",
+        tripNote: "Dime qué sitio te gustaría conocer o repetir y cuándo te viene mejor ir, AZAHAR."
+      },
+      {
+        day: 27,
+        type: "foto",
+        label: "Foto de recuerdo",
+        title: "Al atardecer contigo, AZAHAR",
+        text: "Esta silueta al caer la tarde es de mis recuerdos favoritos contigo, AZAHAR.",
+        photoSrc: EMBEDDED_PHOTOS[7],
+        caption: "Bajo el mismo cielo, AZAHAR."
+      },
+      {
+        day: 28,
+        type: "quiz",
+        label: "Quiz navideño",
+        title: "Casi cerramos el año, AZAHAR",
+        text: "Último quiz del calendario antes de despedir diciembre, AZAHAR.",
+        questions: [
+          {
+            q: "¿Cómo planificamos nuestras escapadas?",
+            options: ["Tú eliges y vamos cuando decidas de forma realista", "Sin mirar nada ni avisar", "Solo en sueños"],
+            correct: 0
+          },
+          {
+            q: "¿Qué nos llevamos de este mes?",
+            options: ["Recuerdos, cariño y ganas de más", "Solo prisa", "Nada"],
+            correct: 0
+          }
+        ]
+      },
+      {
+        day: 29,
+        type: "vale",
+        label: "Vale canjeable",
+        title: "Cita o plan a medida para AZAHAR",
+        text: "Un detalle para disfrutar juntos antes de que termine el año.",
+        voucherTitle: "Vale por cita o plan a tu gusto",
+        voucherDetail: "Tú eliges el plan tranquilo que más te apetezca para compartir este tramo final de diciembre, AZAHAR."
+      },
+      {
+        day: 30,
+        type: "carta",
+        label: "Carta de víspera",
+        title: "A un paso del nuevo año, AZAHAR",
+        text: "Mañana cerramos este calendario de 31 días, AZAHAR. Gracias por haber estado presente en este mes y por hacer que cada día contigo tenga un sentido especial."
+      },
+      {
+        day: 31,
+        type: "cierre_video",
+        label: "Vídeo y carta final",
+        title: "Feliz Año Nuevo, AZAHAR",
+        text: "AZAHAR, llegamos al último día de diciembre y a nuestro cierre de calendario. Quiero despedir este año contigo deseándote un Año Nuevo lleno de salud, calma, ilusión y muchos momentos compartidos. Gracias por ser parte de mi vida.",
+        videoSrc: EMBEDDED_VIDEO
+      }
+    ];
+
+    const state = DEFAULT_DAYS.map((d) => ({ ...d }));
+    let activeAudioCtx = null;
+    let stopMelodyFn = null;
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Disponible a partir del 1 de diciembre a las 00:00 y en su fecha en adelante (sin adelantos)
+    function isDayOpen(dayNum, now = new Date()) {
+      const isDecember = now.getMonth() === 11;
+      const startOfDecember = new Date(now.getFullYear(), 11, 1, 0, 0, 0, 0);
+      if (!isDecember || now < startOfDecember) return false;
+      return now.getDate() >= dayNum;
+    }
+
+    function formatSpanishDate(now) {
+      return now.toLocaleString("es-ES", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
+    function updateHeaderStatus() {
+      const now = new Date();
+      const clockEl = document.getElementById("clockStatus");
+      const ruleEl = document.getElementById("ruleStatus");
+      clockEl.textContent = "Fecha actual: " + formatSpanishDate(now);
+
+      const isDec = now.getMonth() === 11;
+      if (!isDec) {
+        ruleEl.textContent =
+          "Abre el 1 de diciembre a las 00:00. Antes de tiempo todos los días están bloqueados sin adelantos.";
+      } else {
+        ruleEl.textContent = `Hoy es ${now.getDate()} de diciembre: disponibles del día 1 al ${now.getDate()}; los días siguientes están bloqueados.`;
+      }
+    }
+
+    function renderGrid() {
+      updateHeaderStatus();
+      const grid = document.getElementById("calendarGrid");
+      const now = new Date();
+      grid.innerHTML = "";
+
+      state.forEach((item) => {
+        const isSpecial31 = item.day === 31;
+        const unlocked = isDayOpen(item.day, now);
+
+        const card = document.createElement("article");
+        card.className = "day-card" + (isSpecial31 ? " day-31-special" : "") + (!unlocked ? " locked-day" : "");
+
+        const topHtml = `
+          <div class="day-top">
+            <span class="day-num">${item.day}</span>
+            <span class="day-date-tag">${item.day} dic</span>
+          </div>
+        `;
+
+        if (!unlocked) {
+          card.innerHTML = `
+            <div>
+              ${topHtml}
+              <div class="locked-box">
+                <span class="locked-title">Bloqueado</span>
+                <span>Se abre a partir del ${item.day} de diciembre.</span>
+              </div>
+            </div>
+            <div class="card-actions">
+              <button type="button" class="btn-primary" disabled>Bloqueado</button>
+            </div>
+          `;
+        } else {
+          card.innerHTML = `
+            <div>
+              ${topHtml}
+              <span class="day-type-pill">${escapeHtml(item.label)}</span>
+              <h3 class="day-title">${escapeHtml(item.title)}</h3>
+              <p class="day-preview">${escapeHtml(item.text)}</p>
+            </div>
+            <div class="card-actions">
+              <button type="button" class="btn-primary" data-open-day="${item.day}">Abrir día</button>
+            </div>
+          `;
+        }
+
+        grid.appendChild(card);
+      });
+
+      grid.querySelectorAll("[data-open-day]").forEach((btn) => {
+        btn.addEventListener("click", () => openDayModal(Number(btn.dataset.openDay)));
+      });
+    }
+
+    function stopCarolMelody() {
+      if (typeof stopMelodyFn === "function") {
+        stopMelodyFn();
+        stopMelodyFn = null;
+      }
+      if (activeAudioCtx && activeAudioCtx.state !== "closed") {
+        activeAudioCtx.close().catch(() => {});
+        activeAudioCtx = null;
+      }
+    }
+
+    function playCarolMelody(key) {
+      stopCarolMelody();
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) {
+        showToast("Tu navegador no soporta audio sintetizado.");
+        return;
+      }
+
+      const patterns = {
+        campana: [392.0, 392.0, 440.0, 392.0, 523.25, 493.88, 392.0, 392.0, 440.0, 392.0, 587.33, 523.25],
+        peces: [329.63, 329.63, 392.0, 329.63, 440.0, 392.0, 329.63, 293.66, 329.63, 392.0, 329.63, 293.66],
+        burrito: [293.66, 369.99, 440.0, 440.0, 369.99, 293.66, 329.63, 392.0, 493.88, 440.0, 392.0, 329.63],
+        nochedepaz: [392.0, 440.0, 392.0, 329.63, 392.0, 440.0, 392.0, 329.63, 587.33, 587.33, 493.88, 523.25]
+      };
+
+      const notes = patterns[key] || patterns.campana;
+      const ctx = new AudioContextClass();
+      activeAudioCtx = ctx;
+
+      let cancelled = false;
+      const timers = [];
+      let t = ctx.currentTime + 0.05;
+
+      notes.forEach((freq) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, t);
+
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.exponentialRampToValueAtTime(0.11, t + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.36);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start(t);
+        osc.stop(t + 0.38);
+        t += 0.4;
+      });
+
+      const endTimer = setTimeout(() => {
+        if (!cancelled) stopCarolMelody();
+      }, notes.length * 400 + 250);
+      timers.push(endTimer);
+
+      stopMelodyFn = () => {
+        cancelled = true;
+        timers.forEach((id) => clearTimeout(id));
+      };
+
+      showToast("Reproduciendo melodía navideña...");
+    }
+
+    function openDayModal(dayNum) {
+      stopCarolMelody();
+      const item = state.find((d) => d.day === dayNum);
+      if (!item) return;
+
+      if (!isDayOpen(item.day, new Date())) {
+        showToast(`Este día se abre a partir del ${item.day} de diciembre.`);
+        renderGrid();
+        return;
+      }
+
+      document.getElementById("modalKicker").textContent = `Día ${item.day} de diciembre · ${item.label}`;
+      document.getElementById("modalTitle").textContent = item.title;
+
+      let bodyHtml = `<div class="letter-box">${escapeHtml(item.text)}</div>`;
+
+      if (item.type === "villancico") {
+        bodyHtml += `
+          <div class="carol-box">
+            <strong>Villancico en español:</strong> ${escapeHtml(item.carolName || item.title)}
+            <div class="carol-controls">
+              <button type="button" class="btn-gold" id="btnPlayCarol">Escuchar melodía</button>
+              <button type="button" class="btn-secondary" id="btnStopCarol">Detener</button>
+              ${
+                item.carolUrl
+                  ? `<a class="carol-link" href="${escapeHtml(item.carolUrl)}" target="_blank" rel="noopener noreferrer">Abrir villancico</a>`
+                  : ""
+              }
+            </div>
+          </div>
+        `;
+      }
+
+      if (item.type === "foto") {
+        const hasSrc = Boolean(item.photoSrc && item.photoSrc.trim());
+        bodyHtml += `
+          <div class="photo-frame">
+            ${
+              hasSrc
+                ? `
+                  <img id="dayPhotoImg" src="${escapeHtml(item.photoSrc)}" alt="${escapeHtml(item.title)}" />
+                  <div id="dayPhotoFallback" class="fallback-art" style="display:none;">
+                    <h4>Recuerdo para AZAHAR</h4>
+                    <p>${escapeHtml(item.caption || "Un momento especial de los dos en este calendario navideño.")}</p>
+                    <label class="upload-inline">
+                      Elegir foto desde este dispositivo
+                      <input type="file" id="inlinePhotoInput" accept="image/*" hidden />
+                    </label>
+                  </div>
+                `
+                : `
+                  <div class="fallback-art">
+                    <h4>Recuerdo para AZAHAR</h4>
+                    <p>${escapeHtml(item.caption || "Un momento especial de los dos en este calendario navideño.")}</p>
+                    <label class="upload-inline">
+                      Elegir foto desde este dispositivo
+                      <input type="file" id="inlinePhotoInput" accept="image/*" hidden />
+                    </label>
+                  </div>
+                `
+            }
+            ${item.caption ? `<p style="margin:10px 0 0; font-weight:600; color:var(--bg-pine);">${escapeHtml(item.caption)}</p>` : ""}
+          </div>
+        `;
+      }
+
+      if (item.type === "vale") {
+        bodyHtml += `
+          <div class="voucher-card">
+            <div class="voucher-tag">Vale especial para AZAHAR</div>
+            <h3 style="margin:0 0 6px; color:var(--bg-pine);">${escapeHtml(item.voucherTitle || item.title)}</h3>
+            <p style="margin:0;">${escapeHtml(item.voucherDetail || item.text)}</p>
+          </div>
+        `;
+      }
+
+      if (item.type === "escapada") {
+        bodyHtml += `
+          <div class="voucher-card">
+            <div class="voucher-tag">Escapada decidida por AZAHAR</div>
+            <p style="margin:0;">${escapeHtml(item.tripNote || "Tú eliges el lugar y vamos cuando tú decidas de forma realista.")}</p>
+          </div>
+        `;
+      }
+
+      if (item.type === "quiz") {
+        const qs = Array.isArray(item.questions) ? item.questions : [];
+        bodyHtml += `<div class="quiz-box" id="quizContainer">`;
+        qs.forEach((qObj, qIdx) => {
+          bodyHtml += `
+            <div class="quiz-q" data-q-index="${qIdx}">
+              <p>${qIdx + 1}. ${escapeHtml(qObj.q)}</p>
+              <div class="quiz-options">
+                ${(qObj.options || [])
+                  .map(
+                    (opt, oIdx) =>
+                      `<button type="button" class="quiz-opt" data-opt-index="${oIdx}">${escapeHtml(opt)}</button>`
+                  )
+                  .join("")}
+              </div>
+            </div>
+          `;
+        });
+        bodyHtml += `
+          <div style="margin-top:12px;">
+            <button type="button" class="btn-primary" id="btnCheckQuiz">Comprobar respuestas</button>
+            <div id="quizResult" style="margin-top:10px; font-weight:700; color:var(--bg-pine);"></div>
+          </div>
+        </div>`;
+      }
+
+      if (item.type === "cierre_video") {
+        bodyHtml += `
+          <div class="video-box">
+            <div style="font-weight:700; color:var(--gold-bright); margin-bottom:8px;">Vídeo de cierre para AZAHAR</div>
+            ${
+              item.videoSrc
+                ? `<video controls playsinline src="${escapeHtml(item.videoSrc)}"></video>`
+                : `<p style="margin:0 0 12px; color:rgba(255,252,245,0.85);">Puedes cargar aquí el vídeo de cierre desde tu dispositivo.</p>`
+            }
+            <label class="upload-inline">
+              Seleccionar vídeo desde el dispositivo
+              <input type="file" id="inlineVideoInput" accept="video/*" hidden />
+            </label>
+          </div>
+        `;
+      }
+
+      document.getElementById("modalBody").innerHTML = bodyHtml;
+      document.getElementById("dayModal").classList.add("open");
+
+      const playBtn = document.getElementById("btnPlayCarol");
+      if (playBtn) {
+        playBtn.addEventListener("click", () => playCarolMelody(item.melodyKey));
+      }
+      const stopBtn = document.getElementById("btnStopCarol");
+      if (stopBtn) {
+        stopBtn.addEventListener("click", () => {
+          stopCarolMelody();
+          showToast("Melodía detenida.");
+        });
+      }
+
+      const photoImg = document.getElementById("dayPhotoImg");
+      const photoFallback = document.getElementById("dayPhotoFallback");
+      if (photoImg && photoFallback) {
+        photoImg.addEventListener("error", () => {
+          photoImg.style.display = "none";
+          photoFallback.style.display = "block";
+          bindInlinePhotoUpload(item);
+        });
+      }
+      bindInlinePhotoUpload(item);
+
+      const inlineVideo = document.getElementById("inlineVideoInput");
+      if (inlineVideo) {
+        inlineVideo.addEventListener("change", (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            item.videoSrc = reader.result;
+            openDayModal(item.day);
+            showToast("Vídeo cargado para el Día 31.");
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      const quizContainer = document.getElementById("quizContainer");
+      if (quizContainer) {
+        const selectedMap = {};
+        quizContainer.querySelectorAll(".quiz-q").forEach((qEl) => {
+          const qIdx = Number(qEl.dataset.qIndex);
+          qEl.querySelectorAll(".quiz-opt").forEach((optBtn) => {
+            optBtn.addEventListener("click", () => {
+              qEl.querySelectorAll(".quiz-opt").forEach((b) => b.classList.remove("selected"));
+              optBtn.classList.add("selected");
+              selectedMap[qIdx] = Number(optBtn.dataset.optIndex);
+            });
+          });
+        });
+
+        const checkBtn = document.getElementById("btnCheckQuiz");
+        if (checkBtn) {
+          checkBtn.addEventListener("click", () => {
+            const qs = Array.isArray(item.questions) ? item.questions : [];
+            let score = 0;
+            qs.forEach((q, idx) => {
+              if (selectedMap[idx] === q.correct) score++;
+            });
+            document.getElementById("quizResult").textContent =
+              `Resultado: ${score} de ${qs.length} aciertos · ¡Feliz Navidad, AZAHAR!`;
+          });
+        }
+      }
+    }
+
+    function bindInlinePhotoUpload(item) {
+      const inp = document.getElementById("inlinePhotoInput");
+      if (!inp || inp.dataset.bound) return;
+      inp.dataset.bound = "true";
+      inp.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          item.photoSrc = reader.result;
+          openDayModal(item.day);
+          showToast("Foto cargada para este día.");
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function closeModal() {
+      stopCarolMelody();
+      document.getElementById("dayModal").classList.remove("open");
+    }
+
+    document.getElementById("btnCloseModal").addEventListener("click", closeModal);
+    document.getElementById("dayModal").addEventListener("click", (e) => {
+      if (e.target.id === "dayModal") closeModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeModal();
+    });
+
+    renderGrid();
+  </script>
+</body>
+</html>
